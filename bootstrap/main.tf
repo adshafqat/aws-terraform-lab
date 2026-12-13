@@ -67,6 +67,19 @@ data "aws_iam_policy_document" "state" {
       values   = ["1.2"]
     }
   }
+  statement {
+    sid    = "DenyStateFileAndVersionDeletion"
+    effect = "Deny"
+    principals {
+      type        = "*"
+      identifiers = ["*"]
+    }
+    actions = [
+      "s3:DeleteObject",
+      "s3:DeleteObjectVersion",
+    ]
+    resources = ["${aws_s3_bucket.state.arn}/*.tfstate"]
+  }
 }
 
 resource "aws_s3_bucket_policy" "state" {
