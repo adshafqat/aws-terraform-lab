@@ -1,0 +1,15 @@
+*.tfstate
+*.tfstate.*
+.terraform/
+*.tfvars
+!*.tfvars.example
+backend.hcl
+*.tfplan
+crash.log
+override.tf
+*_override.tf
+kubeconfig*
+*.kubeconfig
+*.pem
+*.key
+.env
