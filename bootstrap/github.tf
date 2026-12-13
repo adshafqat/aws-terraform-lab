@@ -54,6 +54,7 @@ data "aws_iam_policy_document" "plan_lock" {
 }
 
 resource "aws_iam_role_policy" "plan_lock" {
+  name = "state-lock-only"  
   role   = aws_iam_role.gh["plan"].id
   policy = data.aws_iam_policy_document.plan_lock.json
 }
