@@ -1,0 +1,56 @@
+name: terraform
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      dir:    { description: "Terraform root, e.g. day02-iam", required: true }
+      action: { type: choice, options: [plan, apply, destroy], default: plan }
+
+permissions:
+  id-token: write     # lets the job request the OIDC token
+  contents: read
+
+env:
+  TF_DIR: ${{ inputs.dir || vars.TF_DIR }}   # PRs use repo variable TF_DIR
+
+jobs:
+  plan:
+    if: github.event_name == 'pull_request' || inputs.action == 'plan'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: '[[ "$TF_DIR" =~ ^day[0-9]{2}-[a-z0-9-]+$ ]] || { echo "bad dir"; exit 1; }'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.PLAN_ROLE_ARN }}
+          aws-region: eu-west-2
+          mask-aws-account-id: true
+      - uses: hashicorp/setup-terraform@v3
+      - working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=${{ secrets.STATE_BUCKET }}" \
+            -backend-config="key=${TF_DIR}/terraform.tfstate" \
+            -backend-config="region=eu-west-2" -backend-config="use_lockfile=true" -backend-config="encrypt=true"
+          terraform plan -input=false -lock-timeout=60s
+
+  change:
+    if: github.event_name == 'workflow_dispatch' && inputs.action != 'plan'
+    runs-on: ubuntu-latest
+    environment: sandbox          # pauses for your approval; changes the token's sub to environment:sandbox
+    steps:
+      - uses: actions/checkout@v4
+      - run: '[[ "$TF_DIR" =~ ^day[0-9]{2}-[a-z0-9-]+$ ]] || exit 1'
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.APPLY_ROLE_ARN }}
+          aws-region: eu-west-2
+          mask-aws-account-id: true
+      - uses: hashicorp/setup-terraform@v3
+      - working-directory: ${{ env.TF_DIR }}
+        run: |
+          terraform init -input=false \
+            -backend-config="bucket=${{ secrets.STATE_BUCKET }}" \
+            -backend-config="key=${TF_DIR}/terraform.tfstate" \
+            -backend-config="region=eu-west-2" -backend-config="use_lockfile=true" -backend-config="encrypt=true"
+          terraform ${{ inputs.action }} -auto-approve -input=falses
