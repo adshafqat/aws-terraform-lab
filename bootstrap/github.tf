@@ -32,7 +32,7 @@ data "aws_iam_policy_document" "trust" {
       values   = each.value
     }
   }
-}
+}x
 
 resource "aws_iam_role" "gh" {
   for_each             = local.subs
