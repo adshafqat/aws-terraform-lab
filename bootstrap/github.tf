@@ -1,8 +1,8 @@
 locals {
-  repo = "adshafqat/aws-terraform-lab"
-  subs = {                                          # map key → role name suffix; value → allowed sub claims
-    plan  = ["repo:${local.repo}:pull_request", "repo:${local.repo}:ref:refs/heads/main"]
-    apply = ["repo:${local.repo}:environment:sandbox"]
+  owner = "adshafqat@22418900"              
+  repo  = "aws-terraform-lab@1495131584"    
+  subs = {
+    apply = ["repo:${local.owner}/${local.repo}:environment:sandbox"]
   }
 }
 
