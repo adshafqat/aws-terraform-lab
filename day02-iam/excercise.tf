@@ -5,7 +5,7 @@ resource "aws_iam_role" "day02-writer" {
 }
 
 resource "aws_iam_role_policy" "day02-writer" {
-  name   = "day02-day02-writer-s3"
+  name   = "day02-writer-s3"
   role   = aws_iam_role.day02-writer.id
   policy = data.aws_iam_policy_document.day02-writer.json
 }
@@ -32,10 +32,11 @@ data "aws_iam_policy_document" "day02-writer" {
     actions   = ["s3:PutObject"]
     resources = ["${aws_s3_bucket.lab.arn}/uploads/*"]      
   }
+
   statement {
-    sid       = "DenyDeleteUpload"
+    sid       = "DenyAnyDelete"
     effect    = "Deny"
-    actions   = ["s3:DeleteObject"]                            
-    resources = ["${aws_s3_bucket.lab.arn}/uploads/*"]
+    actions   = ["s3:DeleteObject*"]                    # matches DeleteObject, DeleteObjectVersion and DeleteObjectTagging. DeleteObjectVersion
+    resources = ["${aws_s3_bucket.lab.arn}/*"]         
   }
 }
