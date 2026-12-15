@@ -23,6 +23,11 @@ data "aws_iam_policy_document" "day02-writer" {
     }
   }
   statement {
+    sid       = "GetUpload"
+    actions   = ["s3:GetObject"]
+    resources = ["${aws_s3_bucket.lab.arn}/uploads/*"]      
+  }
+  statement {
     sid       = "PutUpload"
     actions   = ["s3:PutObject"]
     resources = ["${aws_s3_bucket.lab.arn}/uploads/*"]      
