@@ -19,7 +19,7 @@ data "aws_iam_policy_document" "day02-writer" {
     condition {
       test     = "StringLike"
       variable = "s3:prefix"
-      values   = ["uploads/"]
+      values   = ["uploads/*"]
     }
   }
   statement {
