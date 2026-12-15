@@ -57,7 +57,7 @@ data "aws_iam_policy_document" "reader" {
   statement {
     sid       = "ListReportsPrefixOnly"
     actions   = ["s3:ListBucket"]
-    resources = ["${aws_s3_bucket.lab.arn}/*"]                      # bucket ARN, not /*
+    resources = [aws_s3_bucket.lab.arn]                      # bucket ARN, not /*
     condition {
       test     = "StringLike"
       variable = "s3:prefix"
