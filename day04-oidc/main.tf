@@ -16,6 +16,20 @@ variable "trust_variant" {
   }
 }
 
+variable "allowed_refs" {
+  description = "List of allowed refs"
+  type        = list(string)
+  default     = ["refs/heads/main"]
+  validation {
+    condition = alltrue([
+      for ref in var.allowed_refs :
+      !can(regex("[*?]", ref)) && (startswith(ref, "refs/heads/") || startswith(ref, "refs/tags/"))
+    ])
+    error_message = "Each ref must start with 'refs/heads/' or 'refs/tags/' and must not contain '*' or '?'."
+  }
+
+}
+
 data "aws_iam_openid_connect_provider" "github" {
   url = "https://token.actions.githubusercontent.com"
 }
@@ -54,7 +68,7 @@ data "aws_iam_policy_document" "probe_trust" {
       content {
         test     = "StringEquals"
         variable = "${local.iss}:ref"
-        values   = ["refs/heads/main"]
+        values   = [var.allowed_refs]
       }
     }
   }
