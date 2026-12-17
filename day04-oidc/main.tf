@@ -19,7 +19,7 @@ variable "trust_variant" {
 variable "allowed_refs" {
   description = "List of allowed refs"
   type        = list(string)
-  default     = ["refs/heads/main", "refs/heads/release"]
+  default     = ["refs/heads/main"]
   validation {
     condition = alltrue([
       for ref in var.allowed_refs :
