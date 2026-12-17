@@ -1,7 +1,11 @@
 name: oidc-probe
-on: workflow_dispatch
+
+on: 
+  workflow_dispatch
+
 permissions:
   contents: read
+
 jobs:
   with-env:
     runs-on: ubuntu-latest
