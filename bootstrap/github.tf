@@ -12,6 +12,14 @@ resource "aws_iam_openid_connect_provider" "github" {
   client_id_list = ["sts.amazonaws.com"]                           # allowed aud values
 }
 
+# The role the workflow assumes (gh-apply)
+resource "aws_iam_role" "gh" {
+  for_each           = local.subs                                  
+  name               = "gh-${each.key}"
+  assume_role_policy = data.aws_iam_policy_document.trust[each.key].json
+}
+
+
 # The rule on the role: which GitHub jobs may assume it
 data "aws_iam_policy_document" "trust" {
   for_each = local.subs
@@ -34,12 +42,6 @@ data "aws_iam_policy_document" "trust" {
   }
 }
 
-# The role the workflow assumes (gh-apply)
-resource "aws_iam_role" "gh" {
-  for_each           = local.subs                                  
-  name               = "gh-${each.key}"
-  assume_role_policy = data.aws_iam_policy_document.trust[each.key].json
-}
 
 # What the role can do: admin in the sandbox only; narrowed on day 13
 resource "aws_iam_role_policy_attachment" "apply_admin" {
