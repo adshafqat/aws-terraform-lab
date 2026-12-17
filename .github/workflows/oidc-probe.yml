@@ -8,9 +8,12 @@ permissions:
 
 jobs:
   with-env:
-    runs-on: ubuntu-latest
-    environment: probe
-    permissions: { id-token: write, contents: read }
+    runs-on: 
+        ubuntu-latest
+    environment: 
+        probe
+    permissions: 
+        { id-token: write, contents: read }
     steps:
       - name: Token facts (payload only, raw token masked)
         run: |
@@ -30,8 +33,10 @@ jobs:
           mask-aws-account-id: true
       - run: aws sts get-caller-identity --query Arn --output text
   no-env:
-    runs-on: ubuntu-latest
-    permissions: { id-token: write, contents: read }
+    runs-on: 
+        ubuntu-latest
+    permissions: 
+        { id-token: write, contents: read }
     steps:
       - name: Token facts (payload only, raw token masked)
         run: |
