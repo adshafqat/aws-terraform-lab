@@ -19,7 +19,7 @@ variable "trust_variant" {
 variable "allowed_refs" {
   description = "List of allowed refs"
   type        = list(string)
-  default     = ["refs/heads/main"]
+  default     = ["refs/heads/main", "refs/heads/release"]
   validation {
     condition = alltrue([
       for ref in var.allowed_refs :
@@ -68,7 +68,7 @@ data "aws_iam_policy_document" "probe_trust" {
       content {
         test     = "StringEquals"
         variable = "${local.iss}:ref"
-        values   = [var.allowed_refs]
+        values   = var.allowed_refs
       }
     }
   }
