@@ -5,7 +5,7 @@ on:
     inputs:
       folder:
         type: choice
-        options: [day01-scratch,day02-iam,day03-roles,day03-consumer]        # add each new lab folder here
+        options: [day01-scratch,day02-iam,day03-roles,day03-consumer,day04-oidc]        # add each new lab folder here
       action:
         type: choice
         options: [apply, destroy]
