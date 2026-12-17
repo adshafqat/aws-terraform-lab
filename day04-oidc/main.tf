@@ -74,8 +74,6 @@ data "aws_iam_policy_document" "probe_trust" {
   }
 }
 
-
-
 output "probe_role_arn" {
   value     = aws_iam_role.probe.arn
   sensitive = true   # contains the account ID; pipeline logs are public
