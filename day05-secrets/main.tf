@@ -10,7 +10,7 @@ locals {
   day05_secrets = "arn:${data.aws_partition.p.partition}:secretsmanager:${local.region}:${local.acct}:secret:lab/day05/*"
 
   access = {
-    reader = { sm = ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"], kms = ["kms:GenerateDataKey"] }
+    reader = { sm = ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"], kms = ["kms:Decrypt"] }
     writer = { sm = ["secretsmanager:PutSecretValue", "secretsmanager:DescribeSecret"], kms = ["kms:GenerateDataKey"] }
   }
 }
