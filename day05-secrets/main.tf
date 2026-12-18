@@ -7,7 +7,7 @@ locals {
   acct   = data.aws_caller_identity.me.account_id
   region = data.aws_region.now.region
   # every secret whose name starts with lab/day05/ (the * also covers the random suffix)
-  day05_secrets = "arn:${data.aws_partition.p.partition}:secretsmanager:${local.region}:${local.acct}:secret:lab/day05"
+  day05_secrets = "arn:${data.aws_partition.p.partition}:secretsmanager:${local.region}:${local.acct}:secret:lab/day05/*"
 
   access = {
     reader = { sm = ["secretsmanager:GetSecretValue", "secretsmanager:DescribeSecret"], kms = ["kms:Decrypt"] }
