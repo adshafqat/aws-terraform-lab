@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Namespace
+metadata: { name: eso-demo }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: eso-reader, namespace: eso-demo }
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata: { name: aws-sm, namespace: eso-demo }
+spec:
+  provider:
+    aws:
+      service: SecretsManager
+      region: eu-west-2
+      auth:
+        jwt:
+          serviceAccountRef: { name: eso-reader }   # ESO mints a token for THIS SA
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata: { name: vault-licence, namespace: eso-demo }
+spec:
+  refreshInterval: 1m
+  secretStoreRef: { name: aws-sm, kind: SecretStore }
+  target: { name: vault-licence, creationPolicy: Owner }
+  data:
+  - secretKey: license
+    remoteRef: { key: lab/day05/vault-licence }   # Secrets Manager name, no suffix
