@@ -17,7 +17,7 @@ spec:
       auth:
         jwt:
           serviceAccountRef: { name: eso-reader }   # ESO mints a token for THIS SA
----
+--- 
 apiVersion: external-secrets.io/v1
 kind: ExternalSecret
 metadata: { name: vault-licence, namespace: eso-demo }
