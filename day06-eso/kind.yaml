@@ -1,0 +1,12 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: day06
+nodes:
+- role: control-plane
+  kubeadmConfigPatches:
+  - |
+    kind: ClusterConfiguration
+    apiServer:
+      extraArgs:
+        service-account-issuer: https://atl-day06-oidc-ac58e6.s3.eu-west-2.amazonaws.com
+        service-account-jwks-uri: https://atl-day06-oidc-ac58e6.s3.eu-west-2.amazonaws.com/keys.json
