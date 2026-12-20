@@ -104,6 +104,16 @@ data "aws_iam_policy_document" "writer" {
       values   = [local.sm_via]
     }
   }
+  statement {
+    sid       = "ManageOwnResourcePolicyOnly"
+    actions   = ["secretsmanager:DeleteResourcePolicy"]
+    resources = [local.push_scope]
+    condition {
+      test     = "StringEquals"
+      variable = "secretsmanager:ResourceTag/managed-by"
+      values   = ["external-secrets"]
+    }
+  }
 }
 
 resource "aws_iam_role_policy" "writer" {

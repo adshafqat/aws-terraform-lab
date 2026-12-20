@@ -1,0 +1,43 @@
+apiVersion: v1
+kind: Namespace
+metadata: { name: eso-push }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: eso-writer, namespace: eso-push }
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata: { name: aws-sm-writer, namespace: eso-push }
+spec:
+  provider:
+    aws:
+      service: SecretsManager
+      region: eu-west-2
+      secretsManager:
+        forceDeleteWithoutRecovery: true     # LAB ONLY: delete with no recovery window
+      auth:
+        jwt:
+          serviceAccountRef: { name: eso-writer }
+---
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata: { name: vault-init, namespace: eso-push }
+spec:
+  refreshInterval: 1m
+  updatePolicy: Replace          # overwrite the AWS value when the k8s value changes (only if ESO owns it)
+  deletionPolicy: Delete         # delete the AWS secret when this PushSecret is deleted
+  secretStoreRefs:
+  - { name: aws-sm-writer, kind: SecretStore }
+  selector:
+    secret: { name: vault-init }
+  data:
+  - match:
+      secretKey: init.json
+      remoteRef: { remoteKey: lab/day07/pushed/vault-init }
+    metadata:
+      apiVersion: kubernetes.external-secrets.io/v1alpha1
+      kind: PushSecretMetadata
+      spec:
+        secretPushFormat: string   # default is binary (lands in SecretBinary); string = readable SecretString
+        kmsKeyID: KMS_KEY_ID_CHANGEME   # without this, ESO uses aws/secretsmanager, and your KMS statement means nothing
