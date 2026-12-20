@@ -8,5 +8,7 @@ nodes:
     kind: ClusterConfiguration
     apiServer:
       extraArgs:
-        service-account-issuer: https://atl-day06-oidc-ac58e6.s3.eu-west-2.amazonaws.com
-        service-account-jwks-uri: https://atl-day06-oidc-ac58e6.s3.eu-west-2.amazonaws.com/keys.json
+      - name: service-account-issuer
+        value: https://atl-day06-oidc-ac58e6.s3.eu-west-2.amazonaws.com
+      - name: service-account-jwks-uri
+        value: https://atl-day06-oidc-ac58e6.s3.eu-west-2.amazonaws.com/keys.json
