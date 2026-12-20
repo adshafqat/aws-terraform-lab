@@ -1,6 +1,6 @@
 {
-  "issuer": "https://atl-day06-oidc-ac58e6.s3.eu-west-2.amazonaws.com",
-  "jwks_uri": "https://atl-day06-oidc-ac58e6.s3.eu-west-2.amazonaws.com/keys.json",
+  "issuer": "https://atl-day06-oidc-a57075.s3.eu-west-2.amazonaws.com",
+  "jwks_uri": "https://atl-day06-oidc-a57075.s3.eu-west-2.amazonaws.com/keys.json",
   "response_types_supported": [
     "id_token"
   ],
