@@ -1,0 +1,62 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: team-a }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: eso, namespace: team-a }
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata: { name: aws-sm, namespace: team-a }
+spec:
+  provider:
+    aws:
+      service: SecretsManager
+      region: eu-west-2
+      auth:
+        jwt:
+          serviceAccountRef: { name: eso }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata: { name: db-password, namespace: team-a }
+spec:
+  refreshInterval: 1m
+  secretStoreRef: { name: aws-sm, kind: SecretStore }
+  target: { name: db-password, creationPolicy: Owner }
+  data:
+  - secretKey: password
+    remoteRef: { key: lab/day09/team-a/db-password }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: team-b }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata: { name: eso, namespace: team-b }
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata: { name: aws-sm, namespace: team-b }
+spec:
+  provider:
+    aws:
+      service: SecretsManager
+      region: eu-west-2
+      auth:
+        jwt:
+          serviceAccountRef: { name: eso }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata: { name: db-password, namespace: team-b }
+spec:
+  refreshInterval: 1m
+  secretStoreRef: { name: aws-sm, kind: SecretStore }
+  target: { name: db-password, creationPolicy: Owner }
+  data:
+  - secretKey: password
+    remoteRef: { key: lab/day09/team-b/db-password }
