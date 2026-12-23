@@ -1,11 +1,11 @@
 variable "enable_sts_endpoint" {
   type    = bool
-  default = false   # run 1: false (STS unreachable); run 2: true
+  default = true   # run 1: false (STS unreachable); run 2: true
 }
 
 variable "run_id" {
   type    = string
-  default = "1"     # bump to re-run the probe (replaces the instance)
+  default = "2"     # bump to re-run the probe (replaces the instance)
 }
 
 data "aws_region" "r" {}
