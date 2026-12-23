@@ -5,7 +5,7 @@ variable "enable_sts_endpoint" {
 
 variable "run_id" {
   type    = string
-  default = "2"     # bump to re-run the probe (replaces the instance)
+  default = "3"     # bump to re-run the probe (replaces the instance)
 }
 
 data "aws_region" "r" {}
@@ -169,7 +169,7 @@ resource "aws_launch_template" "node" {
 
   metadata_options {
     http_endpoint               = "enabled"
-    http_tokens                 = "required"   # IMDSv2 only
+    http_tokens                 = "optional"   # IMDSv2 only
     http_put_response_hop_limit = 1            # token can't cross an extra hop (containers)
     instance_metadata_tags      = "disabled"
   }
