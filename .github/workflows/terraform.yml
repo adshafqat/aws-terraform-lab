@@ -20,6 +20,7 @@ jobs:
     environment: sandbox
     env:
       AWS_REGION: eu-west-2
+      TF_VAR_state_bucket: ${{ secrets.TF_STATE_BUCKET }}
     defaults:
       run:
         working-directory: ${{ inputs.folder }}
