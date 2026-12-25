@@ -1,0 +1,42 @@
+name: cluster-b
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [apply, destroy]
+        default: apply
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    environment: cluster-b            # puts "environment:cluster-b" in the token's sub
+    env:
+      FOLDER: day12-live/acct-b       # fixed: this pipeline only ever deploys cluster B
+      ACTION: ${{ inputs.action }}
+      STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}   # the cluster-b environment's own secret
+          aws-region: eu-west-2
+          mask-aws-account-id: true
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
+      - name: Init
+        run: >
+          terraform -chdir="$FOLDER" init -input=false
+          -backend-config="bucket=$STATE_BUCKET"
+          -backend-config="key=$FOLDER/terraform.tfstate"
+          -backend-config="region=eu-west-2"
+          -backend-config="use_lockfile=true"
+      - name: Plan
+        run: |
+          if [ "$ACTION" = "destroy" ]; then D="-destroy"; else D=""; fi
+          terraform -chdir="$FOLDER" plan -input=false $D -out=tfplan
+      - name: Apply
+        run: terraform -chdir="$FOLDER" apply -input=false -auto-approve tfplan
