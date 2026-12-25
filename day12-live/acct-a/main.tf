@@ -12,6 +12,8 @@ data "aws_iam_user" "me" {
   user_name = "adeel-admin"
 }
 
+data "aws_caller_identity" "me" {}
+
 data "aws_partition" "p" {}
 
 

@@ -13,7 +13,7 @@ data "aws_iam_user" "me" {
 }
 
 data "aws_partition" "p" {}
-
+data "aws_caller_identity" "me" {}
 
 locals {
   iam = "arn:${data.aws_partition.p.partition}:iam::${data.aws_caller_identity.me.account_id}"
