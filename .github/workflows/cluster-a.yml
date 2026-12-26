@@ -3,6 +3,7 @@ on:
   workflow_dispatch:
     inputs:
       action:
+        description: apply or destroy
         type: choice
         options: [apply, destroy]
         default: apply
@@ -14,29 +15,31 @@ permissions:
 jobs:
   terraform:
     runs-on: ubuntu-latest
-    environment: cluster-a            # puts "environment:cluster-a" in the token's sub
+    environment: cluster-a
     env:
-      FOLDER: day12-live/acct-a       # fixed: this pipeline only ever deploys cluster A
+      TF_STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
       ACTION: ${{ inputs.action }}
-      STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
+    defaults:
+      run:
+        working-directory: capstone/cluster-a
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}   # the cluster-a environment's own secret
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: eu-west-2
           mask-aws-account-id: true
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e
       - name: Init
         run: >
-          terraform -chdir="$FOLDER" init -input=false
-          -backend-config="bucket=$STATE_BUCKET"
-          -backend-config="key=$FOLDER/terraform.tfstate"
+          terraform init -input=false
+          -backend-config="bucket=$TF_STATE_BUCKET"
+          -backend-config="key=capstone/cluster-a/terraform.tfstate"
           -backend-config="region=eu-west-2"
           -backend-config="use_lockfile=true"
       - name: Plan
         run: |
-          if [ "$ACTION" = "destroy" ]; then D="-destroy"; else D=""; fi
-          terraform -chdir="$FOLDER" plan -input=false $D -out=tfplan
+          if [ "$ACTION" = destroy ]; then terraform plan -input=false -destroy -out=tfplan
+          else terraform plan -input=false -out=tfplan; fi
       - name: Apply
-        run: terraform -chdir="$FOLDER" apply -input=false -auto-approve tfplan
+        run: terraform apply -input=false -auto-approve tfplan
