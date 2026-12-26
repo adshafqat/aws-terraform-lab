@@ -1,0 +1,21 @@
+apiVersion: external-secrets.io/v1alpha1
+kind: PushSecret
+metadata: { name: vault-init, namespace: vault-init }
+spec:
+  refreshInterval: 1m
+  updatePolicy: Replace
+  deletionPolicy: Delete
+  secretStoreRefs:
+  - { name: aws-sm-writer, kind: SecretStore }
+  selector:
+    secret: { name: vault-init-output }
+  data:
+  - match:
+      secretKey: root-token
+      remoteRef: { remoteKey: cap/a/pushed/vault-init }
+    metadata:
+      apiVersion: kubernetes.external-secrets.io/v1alpha1
+      kind: PushSecretMetadata
+      spec:
+        kmsKeyID: KMS_KEY_ID
+        secretPushFormat: string

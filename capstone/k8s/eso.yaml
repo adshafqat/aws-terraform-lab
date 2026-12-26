@@ -1,0 +1,58 @@
+apiVersion: v1
+kind: Namespace
+metadata: { name: vault }
+---
+apiVersion: v1
+kind: Namespace
+metadata: { name: vault-init }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-reader
+  namespace: vault
+  annotations: { eks.amazonaws.com/role-arn: READER_ROLE_ARN }
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-writer
+  namespace: vault-init
+  annotations: { eks.amazonaws.com/role-arn: WRITER_ROLE_ARN }
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata: { name: aws-sm-reader, namespace: vault }
+spec:
+  provider:
+    aws:
+      service: SecretsManager
+      region: eu-west-2
+      auth:
+        jwt:
+          serviceAccountRef: { name: eso-reader }
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata: { name: vault-licence, namespace: vault }
+spec:
+  refreshInterval: 1m
+  secretStoreRef: { name: aws-sm-reader, kind: SecretStore }
+  target: { name: vault-licence, creationPolicy: Owner }
+  data:
+  - secretKey: licence
+    remoteRef: { key: cap/a/read/vault-licence, property: licence }
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata: { name: aws-sm-writer, namespace: vault-init }
+spec:
+  provider:
+    aws:
+      service: SecretsManager
+      region: eu-west-2
+      secretsManager:
+        forceDeleteWithoutRecovery: true
+      auth:
+        jwt:
+          serviceAccountRef: { name: eso-writer }
