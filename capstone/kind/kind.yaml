@@ -1,0 +1,12 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: capstone
+nodes:
+- role: control-plane
+  kubeadmConfigPatches:
+  - |
+    kind: ClusterConfiguration
+    apiServer:
+      extraArgs:
+        service-account-issuer: https://atl-cap-a-oidc-95c807.s3.eu-west-2.amazonaws.com
+        service-account-jwks-uri: https://atl-cap-a-oidc-95c807.s3.eu-west-2.amazonaws.com/keys.json
